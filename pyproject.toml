@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wificrypto"
+version = "1.0.0"
+description = "Grade every wireless network's protection from what its access points announce: WEP, open networks, WPA1 and TKIP, pre-shared keys, missing PMF, WPA2/WPA3 transition downgrade, SAE without hash-to-element, OWE transition — with an A-F grade per access point. Listening only."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "BegdeBekir"}]
+keywords = ["pentest", "security", "network", "wifi", "wireless", "802.11", "wpa2", "wpa3", "monitor-mode", "pcap", "wep", "tkip", "pmf", "802.11w", "sae", "owe", "dragonblood"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
+    "Topic :: System :: Networking",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/BegdeBekir/WiFiCrypto"
+Issues = "https://github.com/BegdeBekir/WiFiCrypto/issues"
+
+[project.scripts]
+wificrypto = "wificrypto.cli:main"
+
+[tool.setuptools]
+packages = ["wificrypto"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
