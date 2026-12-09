@@ -34,6 +34,8 @@ def row(b: dict) -> dict:
         notes.append("OWE-transition->%s" % (b["ie"]["owe_transition"].get("ssid") or b["ie"]["owe_transition"].get("bssid")))
     if s["wpa1"]:
         notes.append("WPA1-element")
+    if b["ie"].get("passpoint"):
+        notes.append("Passpoint-R%d" % b["ie"]["passpoint"]["release"])
     return {"ssid": b["ssid"] or "<hidden>", "bssid": b["bssid"], "band": b["band"], "channel": b["channel"], "security": s["label"],
             "akm": ",".join(s["akm"]), "pairwise": ",".join(s["pairwise"]), "group": s["group"],
             "group_mgmt": (b["ie"].get("rsn") or {}).get("group_mgmt", ""),
@@ -110,6 +112,25 @@ def network_findings(b: dict) -> list:
         out.append(("wifi-pmf-optional", "PMF only optional on '%s'" % name, "low",
                     "Clients that do not negotiate PMF can still be disconnected with spoofed management frames.", ev,
                     "Require PMF once every client supports it (Wi-Fi 6 and WPA3 clients must)."))
+    pp = b["ie"].get("passpoint")
+    if pp:
+        an = b["ie"].get("access_network") or {}
+        ois = b["ie"].get("roaming_oi") or []
+        pev = dict(ev, passpoint_release=pp["release"], dgaf_disabled=pp["dgaf_disabled"], access_network=an.get("type", ""),
+                   roaming_consortium=ois)
+        out.append(("wifi-passpoint", "'%s' is a Passpoint (Hotspot 2.0) network, release %d" % (name, pp["release"]), "info",
+                    "The access point advertises Hotspot 2.0%s%s: clients with a matching provider profile join it "
+                    "automatically, without the user choosing it. Passpoint client profiles must validate the server "
+                    "certificate (check them with WLANProfileAudit)." % (
+                        " on a %s network" % an["type"] if an.get("type") else "",
+                        ", roaming consortium %s" % ", ".join(ois) if ois else ""), pev,
+                    "Keep Passpoint on an isolated network segment; rely on EAP-TLS / SIM-based credentials."))
+        if not pp["dgaf_disabled"]:
+            out.append(("wifi-passpoint-dgaf", "Passpoint on '%s' forwards group-addressed frames (DGAF not disabled)" % name, "low",
+                        "Downstream group-addressed forwarding is enabled: every client of the public hotspot shares the group key, "
+                        "so one authenticated client can forge broadcast / multicast frames to the others (Hole196-type "
+                        "injection, rogue ARP / DHCP). Hotspot 2.0 expects DGAF to be disabled.", pev,
+                        "Disable DGAF (hostapd disable_dgaf=1) and enable proxy ARP."))
     if b["ie"].get("ft") and s["psk"]:
         out.append(("wifi-ft-psk", "'%s' uses fast roaming (802.11r) with a pre-shared key" % name, "low",
                     "FT-PSK exposes key names in authentication frames that an attacker can solicit without a client, which "
