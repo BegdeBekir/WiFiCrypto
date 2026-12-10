@@ -4,6 +4,10 @@
 
 **Grade every wireless network's protection from what its access points announce: WEP, open networks, WPA1 and TKIP, pre-shared keys, missing PMF, WPA2/WPA3 transition downgrade, SAE without hash-to-element, OWE transition — with an A-F grade per access point. Listening only.**
 
+![WiFiCrypto — a real run](docs/demo.svg)
+
+<sub>A real run, recorded for this README — where it ran is in the window title and under [Tested against](#tested-against).</sub>
+
 An access point tells everyone how it is protected: the RSN element of each beacon lists the cipher suites, the key
 management (PSK, SAE, 802.1X, OWE, FT, Suite-B), the management-frame-protection bits; the RSN extension says whether
 SAE uses hash-to-element; the WPA1 element and the privacy bit reveal legacy modes. WiFiCrypto decodes all of it and
